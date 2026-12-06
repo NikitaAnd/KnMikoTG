@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "ru.knmiko.tg.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ServerPlayNetworkHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

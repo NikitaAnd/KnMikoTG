@@ -1,0 +1,23 @@
+# ===== Секреты (НИ В КОЕМ СЛУЧАЕ НЕ КОММИТИТЬ) =====
+config/knmikotg.secret.json
+
+# ===== Сборка =====
+build/
+out/
+.gradle/
+bin/
+.gradle/
+**/build/
+
+# ===== Gradle wrapper jar (генерируется локально) =====
+gradle/wrapper/gradle-wrapper.jar
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ===== Логи и краши =====
+logs/
+crash-reports/

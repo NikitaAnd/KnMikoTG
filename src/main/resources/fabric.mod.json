@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "knmikotg",
+  "version": "${version}",
+  "name": "KnMikoTG",
+  "description": "Авторизация и регистрация через Telegram бота. Игрок не может двигаться и использовать команды до подтверждения входа владельцем через бота.",
+  "authors": ["KnMiko"],
+  "contact": {
+    "homepage": "https://github.com/NikitaAnd/KnMikoTG",
+    "sources": "https://github.com/NikitaAnd/KnMikoTG",
+    "issues": "https://github.com/NikitaAnd/KnMikoTG/issues"
+  },
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["ru.knmiko.tg.KnMikoTGMod"]
+  },
+  "mixins": ["knmikotg.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.3",
+    "fabric-api": "*"
+  }
+}
