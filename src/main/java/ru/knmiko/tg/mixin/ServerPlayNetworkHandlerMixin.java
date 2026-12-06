@@ -2,7 +2,6 @@ package ru.knmiko.tg.mixin;
 
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
-import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,14 +34,6 @@ public abstract class ServerPlayNetworkHandlerMixin {
         ModConfig cfg = KnMikoTGMod.getConfig();
         AuthManager auth = KnMikoTGMod.getAuthManager();
         if (cfg != null && cfg.blockMovement && auth != null && !auth.isAuthorized(player.getUUID())) {
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "handleContainerClick", at = @At("HEAD"), cancellable = true)
-    private void knmikotg$onContainerClick(ServerboundContainerClickPacket packet, CallbackInfo ci) {
-        AuthManager auth = KnMikoTGMod.getAuthManager();
-        if (auth != null && !auth.isAuthorized(player.getUUID())) {
             ci.cancel();
         }
     }
