@@ -49,6 +49,9 @@ public class ModConfig {
     /** Уведомлять в Telegram при входе с нового IP. */
     public boolean notifyNewIp = true;
 
+    /** Кулдаун на повторный запрос входа/привязки (/tg, /login) в секундах (0 = выключено). */
+    public int requestCooldownSeconds = 30;
+
     /** Команды, разрешённые ДО авторизации (регистр не важен). */
     public List<String> allowedCommands = new ArrayList<>(Arrays.asList(
             "tg", "login", "register", "help", "msg", "tell", "me"
