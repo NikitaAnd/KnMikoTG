@@ -48,7 +48,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           LOG_TAIL=$(tail -n 80 build.log)
-          PR_NUM=$(gh pr list --head "${{ github.ref_name }}" --json number --jq '.[0].number')
+          PR_NUM="${{ github.event.pull_request.number }}"
+          if [ -z "$PR_NUM" ]; then
+            PR_NUM=$(gh pr list --head "${{ github.ref_name }}" --json number --jq '.[0].number')
+          fi
           if [ -n "$PR_NUM" ]; then
             gh pr comment "$PR_NUM" --body "\`\`\`
           $LOG_TAIL
