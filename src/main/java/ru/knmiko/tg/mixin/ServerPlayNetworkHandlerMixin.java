@@ -3,7 +3,6 @@ package ru.knmiko.tg.mixin;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,19 +34,6 @@ public abstract class ServerPlayNetworkHandlerMixin {
         AuthManager auth = KnMikoTGMod.getAuthManager();
         if (cfg != null && cfg.blockMovement && auth != null && !auth.isAuthorized(player.getUUID())) {
             ci.cancel();
-        }
-    }
-
-    @Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
-    private void knmikotg$onPlayerAction(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
-        AuthManager auth = KnMikoTGMod.getAuthManager();
-        if (auth != null && !auth.isAuthorized(player.getUUID())) {
-            var action = packet.getAction();
-            if (action == ServerboundPlayerActionPacket.Action.DROP_ITEM
-                    || action == ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS
-                    || action == ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND) {
-                ci.cancel();
-            }
         }
     }
 
