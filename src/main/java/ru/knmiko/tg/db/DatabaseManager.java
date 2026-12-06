@@ -116,4 +116,50 @@ public class DatabaseManager {
             Log.error("§cОшибка удаления привязки из SQLite: %s", e.getMessage());
         }
     }
+
+    public void loadSessions(Map<UUID, Long> sessions, Map<String, Long> ipSessions) {
+        long now = System.currentTimeMillis();
+        String sql = "SELECT uuid, ip, expires_at FROM sessions WHERE expires_at > ?";
+        try (Connection c = DriverManager.getConnection(jdbcUrl);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    UUID uuid = UUID.fromString(rs.getString("uuid"));
+                    String ip = rs.getString("ip");
+                    long exp = rs.getLong("expires_at");
+                    sessions.put(uuid, exp);
+                    if (ip != null && !ip.isEmpty()) {
+                        ipSessions.merge(ip, exp, Math::max);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.error("§cОшибка загрузки сессий из SQLite: %s", e.getMessage());
+        }
+    }
+
+    public void saveSession(UUID uuid, String ip, long expiresAt) {
+        String sql = "INSERT OR REPLACE INTO sessions (uuid, ip, expires_at) VALUES (?, ?, ?)";
+        try (Connection c = DriverManager.getConnection(jdbcUrl);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, ip == null ? "" : ip);
+            ps.setLong(3, expiresAt);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            Log.error("§cОшибка сохранения сессии в SQLite: %s", e.getMessage());
+        }
+    }
+
+    public void deleteSession(UUID uuid) {
+        String sql = "DELETE FROM sessions WHERE uuid = ?";
+        try (Connection c = DriverManager.getConnection(jdbcUrl);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, uuid.toString());
+            ps.executeUpdate();
+        } catch (Exception e) {
+            Log.error("§cОшибка удаления сессии из SQLite: %s", e.getMessage());
+        }
+    }
 }
