@@ -73,6 +73,7 @@ public class AuthManager {
     private final Map<UUID, double[]> frozenPos = new ConcurrentHashMap<>();
     private final Map<UUID, Long> joinTime = new ConcurrentHashMap<>();
     private final Map<UUID, String> ipByUuid = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastRequestTime = new ConcurrentHashMap<>();
     private final Map<UUID, String> lastKnownIpByUuid = new ConcurrentHashMap<>();
 
     // Взаимно однозначная привязка 1:1 (Minecraft UUID <-> Telegram User ID + Chat ID)
