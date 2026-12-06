@@ -101,6 +101,20 @@ public class AuthManager {
     public ModConfig getConfig() { return KnMikoTGMod.getConfig(); }
 
     public boolean isAuthorized(UUID uuid) { return states.getOrDefault(uuid, State.UNAUTHORIZED) == State.AUTHORIZED; }
+
+    /** Проверяет кулдаун на /tg и /login. Возвращает оставшиеся секунды (0 = можно). */
+    public long getRemainingCooldownSeconds(UUID uuid) {
+        int cd = getConfig().requestCooldownSeconds;
+        if (cd <= 0) return 0;
+        Long last = lastRequestTime.get(uuid);
+        if (last == null) return 0;
+        long elapsed = (System.currentTimeMillis() - last) / 1000L;
+        return Math.max(0, cd - elapsed);
+    }
+
+    public void markRequestTime(UUID uuid) {
+        lastRequestTime.put(uuid, System.currentTimeMillis());
+    }
     public boolean isBound(UUID uuid) { return chatByUuid.containsKey(uuid) && tgUserByUuid.containsKey(uuid); }
     public Map<UUID, Long> getChatByUuid() { return chatByUuid; }
     public Map<String, PendingCode> getPendingCodes() { return pendingCodes; }

@@ -34,6 +34,12 @@ public final class AuthCommands {
             src.sendSuccess(() -> TextUtil.of(cfg.messages.alreadyAuthorized), false);
             return 1;
         }
+        long cd = auth.getRemainingCooldownSeconds(player.getUUID());
+        if (cd > 0) {
+            src.sendSuccess(() -> TextUtil.of("§eПодождите " + cd + " сек. перед повторным запросом."), false);
+            return 0;
+        }
+        auth.markRequestTime(player.getUUID());
         if (auth.isBound(player.getUUID())) {
             auth.requestLogin(player.getUUID());
             return 1;
@@ -57,6 +63,12 @@ public final class AuthCommands {
             return 1;
         }
         if (auth.isBound(player.getUUID())) {
+            long cd = auth.getRemainingCooldownSeconds(player.getUUID());
+            if (cd > 0) {
+                src.sendSuccess(() -> TextUtil.of("§eПодождите " + cd + " сек. перед повторным запросом."), false);
+                return 0;
+            }
+            auth.markRequestTime(player.getUUID());
             auth.requestLogin(player.getUUID());
         } else {
             run(src);
