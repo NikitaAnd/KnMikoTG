@@ -16,6 +16,8 @@ import ru.knmiko.tg.util.Log;
 import ru.knmiko.tg.util.TextUtil;
 
 import java.net.SocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -102,6 +104,7 @@ public class AuthManager {
     public ModConfig getConfig() { return KnMikoTGMod.getConfig(); }
 
     public boolean isAuthorized(UUID uuid) { return states.getOrDefault(uuid, State.UNAUTHORIZED) == State.AUTHORIZED; }
+    public boolean hasPassword(UUID uuid) { return db.hasPassword(uuid); }
 
     /** Проверяет кулдаун на /tg и /login. Возвращает оставшиеся секунды (0 = можно). */
     public long getRemainingCooldownSeconds(UUID uuid) {
@@ -453,6 +456,7 @@ public class AuthManager {
         if (tgUser != null) uuidByTgUser.remove(tgUser);
         db.deleteBinding(uuid);
         db.deleteSession(uuid);
+        db.deletePassword(uuid);
 
         sessions.remove(uuid);
         pendingLogins.remove(uuid);
@@ -486,6 +490,84 @@ public class AuthManager {
                 frozenPos.put(uuid, new double[]{p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()});
             }
         }
+    }
+
+    public boolean registerPassword(ServerPlayer player, String password) {
+        UUID uuid = player.getUUID();
+        if (hasPassword(uuid)) {
+            player.sendSystemMessage(TextUtil.of("§cВы уже зарегистрированы. Используйте §f/login <пароль>"), false);
+            return false;
+        }
+        if (password == null || password.length() < 4 || password.length() > 64) {
+            player.sendSystemMessage(TextUtil.of("§cПароль должен быть от 4 до 64 символов."), false);
+            return false;
+        }
+        String hash = hashPassword(password);
+        if (hash == null) {
+            player.sendSystemMessage(TextUtil.of("§cОшибка при сохранении пароля."), false);
+            return false;
+        }
+        db.savePassword(uuid, hash);
+        authorize(player, false);
+        return true;
+    }
+
+    public boolean loginPassword(ServerPlayer player, String password) {
+        UUID uuid = player.getUUID();
+        String stored = db.getPasswordHash(uuid);
+        if (stored == null) {
+            player.sendSystemMessage(TextUtil.of("§cПароль не задан. Зарегистрируйтесь: §f/register <пароль> §cили через §f/tg"), false);
+            return false;
+        }
+        if (verifyPassword(password, stored)) {
+            authorize(player, false);
+            return true;
+        }
+        player.sendSystemMessage(TextUtil.of("§cНеверный пароль!"), false);
+        return false;
+    }
+
+    private String hashPassword(String password) {
+        try {
+            byte[] salt = new byte[16];
+            random.nextBytes(salt);
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(salt);
+            byte[] digest = md.digest(password.getBytes(StandardCharsets.UTF_8));
+            return toHex(salt) + ":" + toHex(digest);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean verifyPassword(String password, String stored) {
+        try {
+            String[] parts = stored.split(":", 2);
+            if (parts.length != 2) return false;
+            byte[] salt = fromHex(parts[0]);
+            byte[] expected = fromHex(parts[1]);
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(salt);
+            byte[] actual = md.digest(password.getBytes(StandardCharsets.UTF_8));
+            return MessageDigest.isEqual(expected, actual);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static String toHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) sb.append(String.format("%02x", b));
+        return sb.toString();
+    }
+
+    private static byte[] fromHex(String hex) {
+        int len = hex.length();
+        byte[] out = new byte[len / 2];
+        for (int i = 0; i < len; i += 2) {
+            out[i / 2] = (byte) Integer.parseInt(hex.substring(i, i + 2), 16);
+        }
+        return out;
     }
 
     private static String extractIp(ServerPlayer p) {

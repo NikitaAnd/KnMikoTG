@@ -162,4 +162,46 @@ public class DatabaseManager {
             Log.error("§cОшибка удаления сессии из SQLite: %s", e.getMessage());
         }
     }
+
+    public boolean hasPassword(UUID uuid) {
+        return getPasswordHash(uuid) != null;
+    }
+
+    public String getPasswordHash(UUID uuid) {
+        String sql = "SELECT password_hash FROM passwords WHERE uuid = ?";
+        try (Connection c = DriverManager.getConnection(jdbcUrl);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getString("password_hash");
+            }
+        } catch (Exception e) {
+            Log.error("§cОшибка чтения пароля из SQLite: %s", e.getMessage());
+        }
+        return null;
+    }
+
+    public void savePassword(UUID uuid, String passwordHash) {
+        String sql = "INSERT OR REPLACE INTO passwords (uuid, password_hash, created_at) VALUES (?, ?, ?)";
+        try (Connection c = DriverManager.getConnection(jdbcUrl);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, passwordHash);
+            ps.setLong(3, System.currentTimeMillis());
+            ps.executeUpdate();
+        } catch (Exception e) {
+            Log.error("§cОшибка сохранения пароля в SQLite: %s", e.getMessage());
+        }
+    }
+
+    public void deletePassword(UUID uuid) {
+        String sql = "DELETE FROM passwords WHERE uuid = ?";
+        try (Connection c = DriverManager.getConnection(jdbcUrl);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, uuid.toString());
+            ps.executeUpdate();
+        } catch (Exception e) {
+            Log.error("§cОшибка удаления пароля из SQLite: %s", e.getMessage());
+        }
+    }
 }
